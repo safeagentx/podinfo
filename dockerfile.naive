@@ -1,0 +1,6 @@
+FROM golang:1.27
+WORKDIR /src
+COPY . .
+RUN go build -o podinfo ./cmd/podinfo
+EXPOSE 9898
+CMD ["./podinfo", "--port=9898"]

@@ -1,0 +1,22 @@
+FROM golang:1.27-alpine AS builder
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -ldflags "-s -w" -o /out/podinfo ./cmd/podinfo
+
+
+FROM alpine:3.20
+ARG VERSION=dev
+ARG REVISION=unkown
+LABEL org.opencontainers.image.version=$VERSION \
+      org.opencontainers.image.source="https://github.com/safeagentx/podinfo" \
+      org.opencontainers.image.revision=$REVISION
+RUN addgroup -S app && adduser -S app -G app
+WORKDIR /home/app
+COPY --from=builder /out/podinfo /usr/local/bin/podinfo
+COPY --from=builder /src/ui ./ui
+USER app
+EXPOSE 9898
+ENTRYPOINT ["podinfo"]
+CMD ["--port=9898"]

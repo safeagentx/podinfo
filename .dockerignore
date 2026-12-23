@@ -1,0 +1,9 @@
+.git
+.github
+charts
+kustomize
+deploy
+docs
+*.md
+Dockerfile*
+EOF
