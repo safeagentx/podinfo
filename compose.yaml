@@ -1,0 +1,50 @@
+services:
+  frontend:
+    image: podinfo:mine
+    command: ["--port=9898", "--level=debug", "--backend-url=http://backend:9898/echo"]
+    ports:
+      - "8084:9898"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - frontend-net
+  backend:
+    image: podinfo:mine
+    command: ["--port=9898", "--level=debug", "--cache-server=tcp://redis:6379"]
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD","wget","-qO-","http://localhost:9898/readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+    networks:
+      - frontend-net
+      - backend-net
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 128M 
+          cpus: "0.5" 
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+    networks:
+      - backend-net
+
+
+volumes:
+  redis-data:
+
+networks:
+  frontend-net:
+  backend-net:
