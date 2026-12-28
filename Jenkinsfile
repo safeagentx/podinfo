@@ -1,13 +1,17 @@
 pipeline {
     agent any
     stages {
-        stage ('Build') {
-            sh 'docker build -f dockerfile.mine -t podinfo:jenkins .'
+        stage('Build') {
+            steps {
+                sh 'docker build -f dockerfile.mine -t podinfo:jenkins .'
+            }
         }
-        stage ('Test') {
-            sh 'docker run -d --name ci-test --p 8099:9898 podinfo:jenkins'
-            sh 'sleep 5s'
-            sh 'curl --fail http://localhost:8099/healthz'
+        stage('Test') {
+            steps {
+                sh 'docker run -d --name ci-test -p 8099:9898 podinfo:jenkins'
+                sh 'sleep 5s'
+                sh 'curl --fail http://localhost:8099/healthz'
+            }
         }
     }
     post {
