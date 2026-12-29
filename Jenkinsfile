@@ -18,7 +18,7 @@ pipeline {
         }
         stage ('Push') {
             steps {
-                withCredentials([usernamePassword(credentialsid: 'dockerhub', usernameVariable: 'DH_USER', passwordVariable: 'DH_TOKEN')]){
+                withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DH_USER', passwordVariable: 'DH_TOKEN')]){
                     sh '''
                       TAG= $(git rev-parse --short HEAD)
                       echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin
