@@ -20,7 +20,7 @@ pipeline {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DH_USER', passwordVariable: 'DH_TOKEN')]){
                     sh '''
-                      TAG= $(git rev-parse --short HEAD)
+                      TAG=$(git rev-parse --short HEAD)
                       echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin
                       docker tag podinfo:$TAG $DH_USER/podinfo:$TAG
                       docker push $DH_USER/podinfo:$TAG
